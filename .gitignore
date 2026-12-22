@@ -1,0 +1,8 @@
+# Never commit: database, passwords, backups
+data/
+*.db
+*.db-shm
+*.db-wal
+first-admin-password.txt
+demo-users.txt
+node_modules/
