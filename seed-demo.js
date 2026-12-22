@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { db, saveMaster, saveDoc, cancelDoc } = require('./server');
+const { db, saveMaster, saveDoc, cancelDoc, DEMO, DEMO_PASSWORD } = require('./server');
 if (db.prepare('select count(*) n from items').get().n) { console.log('Database already has items, nothing done.'); process.exit(0); }
 
 let seed = 42; // fixed seed: same data every run
@@ -55,7 +55,7 @@ const acc = code => db.prepare('select id from accounts where code=?').get(code)
 // Extra users with random passwords (shared via a local file, never printed).
 const pw = {};
 for (const [u, role] of [['manager1', 'manager'], ['cashier1', 'cashier']]) {
-  pw[u] = crypto.randomBytes(6).toString('base64url');
+  pw[u] = DEMO ? DEMO_PASSWORD : crypto.randomBytes(6).toString('base64url');
   m('users', { username: u, password: pw[u], role });
 }
 const dir = path.dirname(process.env.DB_FILE || path.join(__dirname, 'data', 'x'));

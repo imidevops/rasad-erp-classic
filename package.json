@@ -1,0 +1,11 @@
+{
+  "name": "rasad-erp-classic",
+  "private": true,
+  "description": "No dependencies. Needs Node.js 24 (built-in node:sqlite).",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node seed-demo.js && node server.js",
+    "test": "node test.js"
+  }
+}

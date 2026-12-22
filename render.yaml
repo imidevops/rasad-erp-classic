@@ -1,0 +1,20 @@
+# Render.com Blueprint: free online demo with made-up data (New > Blueprint, pick this repo).
+# The free plan has no lasting disk: the database is rebuilt with demo data on every restart.
+# DEMO=1 shows a public demo password on the login page. Never use DEMO=1 for a real shop.
+services:
+  - type: web
+    name: rasad-erp-classic
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run demo
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: DEMO
+        value: "1"
+      - key: SHOP_NAME
+        value: Demo Medical Store
+      - key: AUTO_BACKUP
+        value: "0"

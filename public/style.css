@@ -126,3 +126,4 @@ p.sum { text-align: right; }
   @page { margin: 8mm; }
 }
 @media (max-width: 800px) { .menubar, .toolbar { overflow-x: auto; flex-wrap: nowrap; } #find { width: 100%; } .form.detail > label { grid-template-columns: 1fr; } }
+.login .demo { margin: 4px 0 0; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; background: #fff8d6; border: 1px solid #e0c860; color: #4a3d00; }

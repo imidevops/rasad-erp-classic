@@ -30,6 +30,14 @@ Setup → Users, then delete that file. `seed-demo.js` adds users `manager1` and
 - **Backup:** Dashboard → "Take backup now" (warns when the last backup is older than one day). Copy `data/backups/` to another disk.
 - **Upgrades:** there are no schema migrations yet. Before changing columns on a live database, add an ALTER TABLE step in `server.js`.
 
+## Online demo (Render.com, free)
+`render.yaml` sets up a free public demo: on render.com choose **New > Blueprint**, pick this repo, then **Apply**.
+- Start command `npm run demo`: fills an empty database with made-up data, then starts the server.
+- `DEMO=1`: users `admin`, `manager1`, `cashier1` all get the public password `demo1234`, shown on the login page;
+  users and groups cannot be changed. **Never set `DEMO=1` on a real shop.**
+- The free plan sleeps after 15 minutes without visitors (the next visit waits about a minute) and has no lasting
+  disk: every restart starts again from fresh demo data.
+
 ## Features
 | Area | What it does |
 |---|---|

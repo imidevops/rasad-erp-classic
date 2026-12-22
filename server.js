@@ -10,6 +10,9 @@ const PORT = +process.env.PORT || 8080;
 const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'data', 'rasad.db');
 const BACKUP_DIR = process.env.BACKUP_DIR || path.join(path.dirname(path.resolve(DB_FILE === ':memory:' ? 'x' : DB_FILE)), 'backups');
 const SHOP = process.env.SHOP_NAME || 'My Medical Store';
+// Online demo (DEMO=1): one public demo password, users and groups locked. Never set DEMO on a real shop.
+const DEMO = process.env.DEMO === '1';
+const DEMO_PASSWORD = 'demo1234';
 const PUBLIC = path.join(__dirname, 'public');
 
 if (DB_FILE !== ':memory:') fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
@@ -86,9 +89,9 @@ const verify = (pw, stored) => {
   return crypto.timingSafeEqual(Buffer.from(h, 'hex'), crypto.scryptSync(pw, salt, 32));
 };
 if (!db.prepare('select count(*) n from users').get().n) {
-  const pw = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url');
+  const pw = process.env.ADMIN_PASSWORD || (DEMO ? DEMO_PASSWORD : crypto.randomBytes(9).toString('base64url'));
   db.prepare("insert into users(username,pass,role) values('admin',?,'admin')").run(hash(pw));
-  if (!process.env.ADMIN_PASSWORD && DB_FILE !== ':memory:') {
+  if (!process.env.ADMIN_PASSWORD && !DEMO && DB_FILE !== ':memory:') {
     // Written to a file next to the database (not into the console or logs). Delete it after the first login.
     const f = path.join(path.dirname(DB_FILE), 'first-admin-password.txt');
     fs.writeFileSync(f, pw + '\n', { mode: 0o600 });
@@ -572,6 +575,7 @@ const REPORTS = {
 
 // ---------- http ----------
 const routes = [
+  ['GET', /^\/api\/demo$/, () => DEMO ? { users: ['admin', 'manager1', 'cashier1'], password: DEMO_PASSWORD } : {}, true],
   ['POST', /^\/api\/login$/, (req, res, b) => {
     const name = String(b.username || '');
     const f = fails.get(name);
@@ -613,7 +617,10 @@ const routes = [
     if (m[1] === 'items' && !can(req.user, 'fin_reports') && !can(req.user, 'PUR')) for (const r of rows) delete r.cost_price;
     return rows;
   }],
-  ['POST', /^\/api\/m\/(items|accounts|godowns|users|groups)$/, (req, res, b, q, m) => saveMaster(req.user, m[1], b)],
+  ['POST', /^\/api\/m\/(items|accounts|godowns|users|groups)$/, (req, res, b, q, m) => {
+    if (DEMO && ['users', 'groups'].includes(m[1])) throw bad('Users and groups cannot be changed in the online demo', 403);
+    return saveMaster(req.user, m[1], b);
+  }],
   // Bill-screen info: stock, cost, last rate to this party, party balance and credit limit.
   ['GET', /^\/api\/info$/, (req, res, b, q) => {
     const out = {};
@@ -719,4 +726,4 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) server.listen(PORT, () => console.log(`Rasad ERP on http://localhost:${PORT}`));
-module.exports = { server, db, saveMaster, saveDoc, cancelDoc };
+module.exports = { server, db, DEMO, DEMO_PASSWORD, saveMaster, saveDoc, cancelDoc };

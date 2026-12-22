@@ -130,6 +130,11 @@ function loginPage() {
     catch (err) { $('.err', main).textContent = err.message; }
   };
   $('[name=u]', main).focus();
+  api('/api/demo').then(d => {
+    if (!d.password) return;
+    const f = $('form', main); f.u.value = 'admin'; f.p.value = d.password;
+    f.insertAdjacentHTML('beforeend', `<p class="demo">Online demo with made-up data. Users: ${d.users.map(esc).join(', ')}. Password for all: <b>${esc(d.password)}</b>. Changes are lost when the demo restarts.</p>`);
+  }).catch(() => {});
 }
 
 
