@@ -1,6 +1,7 @@
 # Rasad ERP
 
 Keyboard-first POS, inventory and accounts portal for pharmacies, distributors and retail shops.
+**Live demo:** https://rasad-erp-classic.onrender.com (made-up data; password `demo1234` for admin / manager1 / cashier1; the first visit after a quiet spell can take about a minute).
 Zero-dependency Node.js app with its own SQLite database. See also [rasad-erp](https://github.com/imidevops/rasad-erp): the latest version with a new design and more features.
 
 The `data/` folder (database, passwords, backups) is not in this repository. The first run creates an empty database; `node seed-demo.js` fills it with invented demo data.
